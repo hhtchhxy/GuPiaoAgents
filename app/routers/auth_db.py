@@ -253,7 +253,7 @@ async def login(payload: LoginRequest, request: Request):
                     "email": user.email,
                     "name": user.username,
                     "is_admin": user.is_admin,
-                    "plan": user.plan if hasattr(user, 'plan') else "free"
+                    "plan": "pro" if user.is_admin else (user.plan if hasattr(user, 'plan') else "free")
                 }
             },
             "message": "登录成功"

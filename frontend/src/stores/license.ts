@@ -143,36 +143,27 @@ export const useLicenseStore = defineStore('license', () => {
 
       if (response.success && response.data) {
         // 如果用户没有配置 token
+        licenseInfo.value = {
+          email: response.data.email || '',
+          plan: response.data.plan || 'free',
+          features: response.data.features || [],
+          device_registered: response.data.device_registered || false,
+          is_valid: response.data.is_valid !== false,
+          error_message: response.data.error_message,
+          trial_end_at: response.data.trial_end_at,
+          pro_expire_at: response.data.pro_expire_at,
+          offline_mode: response.data.offline_mode || false
+        }
         if (!response.data.has_token) {
-          licenseInfo.value = {
-            email: '',
-            plan: 'free',
-            features: [],
-            device_registered: false,
-            is_valid: true,
-          }
-          // 清除本地存储的 token
           appToken.value = null
           localStorage.removeItem('app-token')
-          console.log('📋 License Store: 用户未配置 token，使用免费版')
-        } else {
-          licenseInfo.value = {
-            email: response.data.email || '',
-            plan: response.data.plan || 'free',
-            features: response.data.features || [],
-            device_registered: response.data.device_registered || false,
-            is_valid: response.data.is_valid !== false,
-            error_message: response.data.error_message,
-            trial_end_at: response.data.trial_end_at,
-            pro_expire_at: response.data.pro_expire_at,
-            offline_mode: response.data.offline_mode || false
-          }
-          console.log('✅ License Store: 许可证验证成功', {
-            plan: licenseInfo.value.plan,
-            is_valid: licenseInfo.value.is_valid,
-            isPro: isPro.value
-          })
         }
+        console.log('📋 License Store: 授权状态已更新', {
+          plan: licenseInfo.value.plan,
+          is_valid: licenseInfo.value.is_valid,
+          has_token: response.data.has_token,
+          isPro: isPro.value
+        })
         lastVerifiedAt.value = new Date()
         return licenseInfo.value.is_valid
       } else {

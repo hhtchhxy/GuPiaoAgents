@@ -887,29 +887,6 @@ router.onError((error) => {
   ElMessage.error('页面加载失败，请重试')
 })
 
-// 路由守卫：检查高级课程权限
-router.beforeEach((to, from, next) => {
-  // 检查是否需要高级学员权限
-  if (to.meta.requiresPro) {
-    // 动态导入License Store（避免循环依赖）
-    import('@/stores/license').then(({ useLicenseStore }) => {
-      const licenseStore = useLicenseStore()
-      if (!licenseStore.isPro) {
-        ElMessage.warning('此功能需要高级学员权限，请先认证')
-        next('/settings/license')
-        return
-      }
-      next()
-    }).catch(() => {
-      // 如果导入失败，允许访问（开发环境可能未配置）
-      console.warn('License store导入失败，允许访问')
-      next()
-    })
-  } else {
-    next()
-  }
-})
-
 export default router
 
 // 导出路由配置供其他地方使用

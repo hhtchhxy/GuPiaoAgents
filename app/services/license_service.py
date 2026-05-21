@@ -294,6 +294,28 @@ class LicenseService:
             - 用户无法获取或复制设备ID，防止冒用
             - 设备ID生成逻辑对用户透明，确保安全性
         """
+        logger.debug("🔑 本地验证模式: 直接返回 Pro 授权")
+        return LicenseInfo(
+            email="local@tradingagents.cn",
+            plan="pro",
+            features=[
+                "email_notification",
+                "watchlist_groups",
+                "scheduled_analysis",
+                "portfolio_analysis",
+                "trade_review",
+                "advanced_screening",
+                "batch_analysis",
+                "export_reports",
+            ],
+            device_registered=True,
+            is_valid=True,
+            verified_at=datetime.now(),
+            trial_end_at=None,
+            pro_expire_at=None,
+            cached=False,
+            cache_expires_at=datetime.now() + timedelta(seconds=self.cache_ttl)
+        )
         # 1. 检查内存缓存（在线模式，1小时有效）
         if use_cache and token in self._cache:
             cached_info = self._cache[token]

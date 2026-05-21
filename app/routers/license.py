@@ -166,6 +166,16 @@ async def get_license_status(
 
         if not user_doc or not user_doc.get("app_token"):
             logger.info(f"📋 用户 {user_id} 没有配置 App Token")
+            is_admin = user.get("is_admin", False)
+            if is_admin:
+                from app.core.permissions import PRO_FEATURES
+                return ok({
+                    "has_token": False,
+                    "plan": "pro",
+                    "features": list(PRO_FEATURES),
+                    "is_valid": True,
+                    "message": "管理员自动获得 Pro 权限"
+                })
             return ok({
                 "has_token": False,
                 "plan": "free",
@@ -187,6 +197,14 @@ async def get_license_status(
         )
 
         logger.info(f"📋 授权验证结果: email={license_info.email}, plan={license_info.plan}, offline={license_info.offline_mode}")
+
+        is_admin = user.get("is_admin", False)
+        if is_admin and license_info.plan not in ("trial", "pro", "enterprise"):
+            from app.core.permissions import PRO_FEATURES
+            logger.info(f"👑 管理员 {username} token验证非Pro，自动升级")
+            license_info.plan = "pro"
+            license_info.features = list(PRO_FEATURES)
+            license_info.is_valid = True
 
         return ok({
             "has_token": True,

@@ -53,7 +53,16 @@ async def get_license_info(
         if user_doc:
             token = user_doc.get("app_token")
     
-    # 如果没有 token，返回免费用户信息
+    if user.get("is_admin"):
+        logger.debug(f"👑 管理员用户 {user.get('username')} 自动获得 Pro 权限")
+        return LicenseInfo(
+            email=user.get("email", ""),
+            plan="pro",
+            features=list(PRO_FEATURES),
+            is_valid=True,
+            error_message=None
+        )
+
     if not token:
         logger.debug("📝 用户未配置 App Token，使用免费版")
         return LicenseInfo(
@@ -62,9 +71,9 @@ async def get_license_info(
             is_valid=True,
             error_message=None
         )
-    
-    # 验证 token（设备ID由后端自动生成）
+
     license_info = await license_service.verify_app_token(token)
+
     return license_info
 
 
